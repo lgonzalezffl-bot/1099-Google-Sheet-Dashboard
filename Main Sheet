@@ -24,6 +24,7 @@ const THEME = {
   
   // Background Shades
   BG_LIGHT: "#f9fafb",
+  BG_WHITE: "#ffffff",
   BG_GRAY_50: "#f8fafc",
   BG_GRAY_100: "#f1f5f9",
   BG_GRAY_200: "#e2e8f0",
@@ -634,38 +635,38 @@ function createCalculationEngine(sheet) {
   const calcCol = 19;
   
   const formulas = {
-    // Revenue calculations
-    8:  "=D8*D10",                        // Effective Premium
+    // Revenue calculations (Input rows: 8,9,10,11)
+    8:  "=D8*D10",                        // Effective Premium (AP * Advance Factor)
     9:  "=S8",                            // Retained Premium
-    10: "=D8*D9*D10*D11",                 // Gross Advance
+    10: "=D8*D9*D10*D11",                 // Gross Advance (AP * Commission * Advance * Placement)
     
-    // Operating expenses
-    12: "=D12*12+D13+D14",                // Total OpEx annual
+    // Operating expenses (Input rows: 12,13,14)
+    12: "=D12*12+D13+D14",                // Total OpEx annual (Monthly * 12 + Marketing + Tech)
     14: "=S12",                           // OpEx total
     15: "=S10-S14",                       // Cash profit pre-tax
     
-    // Tax deductions
-    17: "=D23*D24",                       // Mileage deduction
-    19: "=IFERROR(D27/D28,0)",            // Home office percentage
-    20: "=IF(D29=0,MIN(D27,300)*5,S19*D29)", // Home office deduction
-    23: "=MAX(0,MIN(D25,S15-S17-S20))",   // Section 179 limited
-    24: "=D26",                           // Depreciation
-    26: "=S17+S20+S23+S24+D25*0.5",       // Total tax deductions
+    // Tax deductions (Input rows: 17,18,19,20,21,22,23,24,25,26)
+    17: "=D18*D19",                       // Mileage deduction (Miles * Rate)
+    19: "=IFERROR(D22/D23,0)",            // Home office percentage
+    20: "=IF(D24=0,MIN(D22,300)*5,S19*D24)", // Home office deduction
+    23: "=MAX(0,MIN(D20,S15-S17-S20))",   // Section 179 limited
+    24: "=D21",                           // Depreciation
+    26: "=S17+S20+S23+S24+D19*0.5",       // Total tax deductions
     27: "=S15-S26",                       // Schedule C net income
     
     // SE tax calculation
     28: "=MIN(S27*L9,L8)*L9 + S27*L10 + MAX(0,S27*L9-L8)*L11",
     
-    // 401(k) calculations
-    34: "=MIN(D20,MAX(0,S27-S28/2))",     // Employee deferral allowed
-    18: "=MIN(D21*MAX(0,S27-S28/2),MAX(0,D22-S34))", // Profit share
+    // 401(k) calculations (Input rows: 15,16,17)
+    34: "=MIN(D15,MAX(0,S27-S28/2))",     // Employee deferral allowed
+    18: "=MIN(D16*MAX(0,S27-S28/2),MAX(0,D17-MIN(D15,MAX(0,S27-S28/2))))", // Profit share
     49: "=S34+S18",                       // Total 401k
     
-    // Health premium deduction
-    21: "=MIN(D31,MAX(0,S27-S28/2-S49))", // SE health premiums
+    // Health premium deduction (Input row: 25)
+    21: "=MIN(D25,MAX(0,S27-S28/2-S49))", // SE health premiums
     
     // Taxable income
-    30: "=MAX(0,S27-S28/2-S49-S21-D32-D22)", // Pre-QBI taxable income
+    30: "=MAX(0,S27-S28/2-S49-S21-D26-D17)", // Pre-QBI taxable income
     
     // QBI calculation
     60: "=MAX(0,S27-S28/2-S49-S21)",      // QBI base
@@ -687,15 +688,15 @@ function createCalculationEngine(sheet) {
     33: "=MAX(0,S15)",                    // Cash profit (protected)
     43: "=S28+S31",                       // Total taxes
     39: "=S33-S43",                       // Take-home after taxes
-    40: "=MAX(0,D15*S10)",                // Chargeback reserve
-    41: "=MAX(0,D16*MAX(0,S39))",         // Emergency reserve
+    40: "=MAX(0,D11*S10)",                // Chargeback reserve
+    41: "=MAX(0,D12*MAX(0,S39))",         // Emergency reserve
     42: "=MAX(0,S39-S40-S41)",            // Final deposit
     
     // KPI calculations
     45: "=IFERROR(S39/D8,0)",             // Take-home % of AP
     46: "=IFERROR(S12/S10,0)",            // OpEx % of revenue
     47: "=IFERROR((S10-S14)/S10,0)",      // Net margin
-    48: "=D35+D36+D37",                   // Total estimated taxes paid
+    48: "=D28+D29+D30",                   // Total estimated taxes paid
   };
   
   // Apply all formulas to calculation column
@@ -935,13 +936,13 @@ function addDataValidation(sheet) {
     .setHelpText("Enter a non-negative dollar amount")
     .build();
   
-  // Apply validations to input cells
-  const percentageCells = ["D9", "D10", "D11", "D15", "D16", "D17", "D21"];
+  // Apply validations to input cells based on actual input structure
+  const percentageCells = ["D9", "D10", "D11", "D11", "D12", "D13", "D16"];
   percentageCells.forEach(cell => {
     sheet.getRange(cell).setDataValidation(percentageValidation);
   });
   
-  const currencyCells = ["D8", "D12", "D13", "D14", "D18", "D20", "D22", "D25", "D26", "D31", "D32"];
+  const currencyCells = ["D8", "D12", "D13", "D14", "D15", "D17", "D18", "D19", "D20", "D21", "D22", "D23", "D24", "D25", "D26", "D28", "D29", "D30"];
   currencyCells.forEach(cell => {
     sheet.getRange(cell).setDataValidation(currencyValidation);
   });
