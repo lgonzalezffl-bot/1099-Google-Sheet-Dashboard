@@ -1,0 +1,1348 @@
+/**
+ * 1099 SOLE PROPRIETOR - PREMIUM FINANCIAL DASHBOARD
+ * Professional Google Sheets Dashboard for Life Insurance Business
+ * Version 2.0 - Modern Dark Theme with Enhanced Analytics
+ */
+
+/* ============================================
+   THEME CONFIGURATION - Modern Dark/Light
+   ============================================ */
+const THEME = {
+  // Primary Colors
+  BG_DARK: "#1a1a1a",
+  BG_CARD: "#ffffff",
+  BG_CARD_DARK: "#2d2d2d",
+  BG_SECTION: "#000000",
+  BG_HEADER_GRADIENT: ["#0f0f0f", "#1a1a1a"],
+  
+  // Accent Colors
+  ACCENT_PRIMARY: "#4F46E5",    // Indigo
+  ACCENT_SUCCESS: "#10B981",    // Emerald
+  ACCENT_WARNING: "#F59E0B",    // Amber
+  ACCENT_DANGER: "#EF4444",     // Red
+  ACCENT_INFO: "#06B6D4",       // Cyan
+  
+  // Background Shades
+  BG_LIGHT: "#f9fafb",
+  BG_GRAY_50: "#f8fafc",
+  BG_GRAY_100: "#f1f5f9",
+  BG_GRAY_200: "#e2e8f0",
+  BG_GRAY_300: "#cbd5e1",
+  BG_GRAY_800: "#1e293b",
+  BG_GRAY_900: "#0f172a",
+  
+  // Text Colors
+  TEXT_PRIMARY: "#111827",
+  TEXT_SECONDARY: "#6b7280",
+  TEXT_MUTED: "#9ca3af",
+  TEXT_WHITE: "#ffffff",
+  TEXT_ON_DARK: "#e5e7eb",
+  
+  // Borders
+  BORDER_LIGHT: "#e5e7eb",
+  BORDER_MEDIUM: "#d1d5db",
+  BORDER_DARK: "#374151",
+};
+
+/* ============================================
+   MENU CONFIGURATION
+   ============================================ */
+function onOpen() {
+  const ui = SpreadsheetApp.getUi();
+  ui.createMenu("📊 Dashboard Pro")
+    .addItem("🚀 Build Premium Dashboard", "buildPremiumDashboard")
+    .addItem("🌐 Open Web Dashboard", "openWebDashboard")
+    .addSeparator()
+    .addItem("📈 Generate Analytics Report", "generateAnalyticsReport")
+    .addItem("💾 Export to PDF", "exportToPDF")
+    .addSeparator()
+    .addItem("🔧 Audit Formulas", "auditFormulas")
+    .addItem("♻️ Reset Dashboard", "resetDashboard")
+    .addToUi();
+}
+
+/* ============================================
+   MAIN BUILD FUNCTION
+   ============================================ */
+function buildPremiumDashboard() {
+  const ss = SpreadsheetApp.getActive();
+  const sheetName = "Dashboard";
+  
+  // Create or get sheet
+  let sheet = ss.getSheetByName(sheetName);
+  if (!sheet) {
+    sheet = ss.insertSheet(sheetName);
+  } else {
+    // Clear existing content
+    sheet.clear();
+    sheet.clearConditionalFormatRules();
+    sheet.clearNotes();
+  }
+  
+  ss.setActiveSheet(sheet);
+  
+  // Initialize dashboard components
+  initializeLayout(sheet);
+  createHeader(sheet);
+  createInputSection(sheet);
+  createOverviewCards(sheet);
+  createFinancialMetrics(sheet);
+  createTaxAnalysis(sheet);
+  createRetirementSection(sheet);
+  createVisualizationArea(sheet);
+  createIRSConfiguration(sheet);
+  createCalculationEngine(sheet);
+  applyConditionalFormatting(sheet);
+  addDataValidation(sheet);
+  
+  // Final touches
+  protectFormulas(sheet);
+  
+  // Show success message
+  SpreadsheetApp.getUi().alert(
+    "✅ Success!", 
+    "Premium Dashboard has been created successfully!\n\n" +
+    "Features:\n" +
+    "• Real-time calculations\n" +
+    "• Professional dark theme\n" +
+    "• Data validation\n" +
+    "• Conditional formatting\n" +
+    "• Protected formulas",
+    SpreadsheetApp.getUi().ButtonSet.OK
+  );
+}
+
+/* ============================================
+   LAYOUT INITIALIZATION
+   ============================================ */
+function initializeLayout(sheet) {
+  // Set optimal column widths for dashboard layout
+  const columnWidths = [
+    20,   // A: Left margin
+    40,   // B: Row labels
+    220,  // C: Input labels
+    140,  // D: Input values
+    20,   // E: Spacer
+    180,  // F: Card 1
+    180,  // G: Card 2
+    180,  // H: Card 3
+    180,  // I: Card 4
+    20,   // J: Spacer
+    160,  // K: Metrics 1
+    160,  // L: Metrics 2
+    20,   // M: Spacer
+    140,  // N: Tax/IRS 1
+    140,  // O: Tax/IRS 2
+    140,  // P: Tax/IRS 3
+    140,  // Q: Tax/IRS 4
+    20,   // R: Right margin
+    1,    // S: Hidden calc column
+    1,    // T: Hidden calc column
+  ];
+  
+  columnWidths.forEach((width, i) => {
+    sheet.setColumnWidth(i + 1, width);
+  });
+  
+  // Set row heights
+  sheet.setRowHeights(1, 100, 24);
+  
+  // Hide calculation columns
+  sheet.hideColumns(19, 2); // S and T
+  
+  // Set font for entire sheet
+  const fullRange = sheet.getRange(1, 1, 100, 20);
+  fullRange.setFontFamily("'Inter', 'Segoe UI', sans-serif");
+  
+  // Freeze header rows
+  sheet.setFrozenRows(4);
+  
+  // Set default background
+  fullRange.setBackground(THEME.BG_GRAY_50);
+}
+
+/* ============================================
+   HEADER SECTION
+   ============================================ */
+function createHeader(sheet) {
+  // Main title row
+  const titleRange = sheet.getRange(1, 2, 1, 16);
+  titleRange.merge();
+  titleRange.setValue("1099 SOLE PROPRIETOR");
+  titleRange.setBackground(THEME.BG_DARK);
+  titleRange.setFontColor(THEME.TEXT_WHITE);
+  titleRange.setFontSize(24);
+  titleRange.setFontWeight("bold");
+  titleRange.setHorizontalAlignment("center");
+  titleRange.setVerticalAlignment("middle");
+  sheet.setRowHeight(1, 50);
+  
+  // Subtitle row
+  const subtitleRange = sheet.getRange(2, 2, 1, 16);
+  subtitleRange.merge();
+  subtitleRange.setValue("Premium Life Insurance Business Financial Dashboard");
+  subtitleRange.setBackground(THEME.BG_GRAY_900);
+  subtitleRange.setFontColor(THEME.TEXT_ON_DARK);
+  subtitleRange.setFontSize(12);
+  subtitleRange.setHorizontalAlignment("center");
+  subtitleRange.setVerticalAlignment("middle");
+  sheet.setRowHeight(2, 30);
+  
+  // Status bar
+  const statusRange = sheet.getRange(3, 2, 1, 16);
+  statusRange.merge();
+  const currentDate = new Date();
+  statusRange.setValue(`Last Updated: ${currentDate.toLocaleString()} | Tax Year: 2025 | Status: Active`);
+  statusRange.setBackground(THEME.ACCENT_PRIMARY);
+  statusRange.setFontColor(THEME.TEXT_WHITE);
+  statusRange.setFontSize(10);
+  statusRange.setHorizontalAlignment("center");
+  sheet.setRowHeight(3, 25);
+  
+  // Add borders
+  sheet.getRange(1, 2, 3, 16).setBorder(
+    true, true, true, true, false, false,
+    THEME.BORDER_DARK, SpreadsheetApp.BorderStyle.SOLID
+  );
+}
+
+/* ============================================
+   INPUT SECTION
+   ============================================ */
+function createInputSection(sheet) {
+  const startRow = 6;
+  
+  // Section header
+  createSectionHeader(sheet, startRow, 2, 3, "📊 BUSINESS INPUTS", THEME.BG_SECTION);
+  
+  // Input headers
+  const headerRow = startRow + 1;
+  sheet.getRange(headerRow, 2).setValue("Category");
+  sheet.getRange(headerRow, 3).setValue("Input Parameter");
+  sheet.getRange(headerRow, 4).setValue("Value");
+  formatHeaderRow(sheet, headerRow, 2, 3);
+  
+  // Input data structure
+  const inputs = [
+    // Revenue Inputs
+    ["Revenue", "Annualized Premium (AP)", 400000, "currency"],
+    ["Revenue", "Commission Rate", 0.98, "percentage"],
+    ["Revenue", "Advance Factor (months/12)", 0.75, "percentage"],
+    ["Revenue", "Placement Rate", 0.80, "percentage"],
+    
+    // Operating Expenses
+    ["Expenses", "Monthly Operating Expenses", 7000, "currency"],
+    ["Expenses", "Annual Marketing Budget", 12000, "currency"],
+    ["Expenses", "Technology & Software", 3600, "currency"],
+    
+    // Risk Management
+    ["Risk", "Chargebacks (%)", 0.25, "percentage"],
+    ["Risk", "Emergency Reserve (%)", 0.10, "percentage"],
+    ["Risk", "Bad Debt Provision (%)", 0.05, "percentage"],
+    
+    // Retirement Planning
+    ["Retirement", "Solo 401(k) Employee Deferral", 23500, "currency"],
+    ["Retirement", "Solo 401(k) Profit-Share Rate", 0.20, "percentage"],
+    ["Retirement", "Annual Plan Limit (Total 401k)", 69000, "currency"],
+    ["Retirement", "IRA Contribution", 7000, "currency"],
+    
+    // Tax Deductions
+    ["Deductions", "Standard Deduction", 14600, "currency"],
+    ["Deductions", "Business Miles (Annual)", 50000, "number"],
+    ["Deductions", "IRS Mileage Rate (2025)", 0.67, "decimal"],
+    ["Deductions", "Business Meals (50% deductible)", 5000, "currency"],
+    
+    // Advanced Deductions
+    ["Advanced", "Section 179 Deduction", 0, "currency"],
+    ["Advanced", "Depreciation (Annual)", 0, "currency"],
+    ["Advanced", "Home Office Sq Ft", 200, "number"],
+    ["Advanced", "Total Home Sq Ft", 2000, "number"],
+    ["Advanced", "Annual Home Expenses", 24000, "currency"],
+    
+    // Health & Insurance
+    ["Health", "Health Insurance Premiums", 8400, "currency"],
+    ["Health", "HSA Contributions", 4150, "currency"],
+    ["Health", "Life Insurance (Business)", 2400, "currency"],
+    
+    // Tax Payments
+    ["Taxes", "Est. Federal Taxes Paid", 0, "currency"],
+    ["Taxes", "Est. State Taxes Paid", 0, "currency"],
+    ["Taxes", "Local/City Taxes Paid", 0, "currency"],
+  ];
+  
+  // Apply inputs with formatting
+  let currentRow = headerRow + 1;
+  let lastCategory = "";
+  
+  inputs.forEach((input, index) => {
+    const [category, label, value, format] = input;
+    
+    // Add category grouping
+    if (category !== lastCategory) {
+      sheet.getRange(currentRow, 2).setValue(category);
+      sheet.getRange(currentRow, 2).setFontWeight("bold");
+      sheet.getRange(currentRow, 2).setBackground(THEME.BG_GRAY_200);
+      sheet.getRange(currentRow, 2, 1, 3).setBorder(
+        true, true, true, true, false, false,
+        THEME.BORDER_MEDIUM, SpreadsheetApp.BorderStyle.SOLID
+      );
+      lastCategory = category;
+    }
+    
+    sheet.getRange(currentRow, 3).setValue(label);
+    const valueCell = sheet.getRange(currentRow, 4);
+    valueCell.setValue(value);
+    
+    // Apply formatting based on type
+    formatInputCell(valueCell, format);
+    
+    // Alternate row coloring
+    if (index % 2 === 0) {
+      sheet.getRange(currentRow, 2, 1, 3).setBackground(THEME.BG_WHITE);
+    } else {
+      sheet.getRange(currentRow, 2, 1, 3).setBackground(THEME.BG_GRAY_100);
+    }
+    
+    currentRow++;
+  });
+  
+  // Add border around entire input section
+  sheet.getRange(startRow, 2, currentRow - startRow, 3).setBorder(
+    true, true, true, true, false, false,
+    THEME.BORDER_DARK, SpreadsheetApp.BorderStyle.SOLID
+  );
+}
+
+/* ============================================
+   OVERVIEW CARDS
+   ============================================ */
+function createOverviewCards(sheet) {
+  const startRow = 6;
+  const startCol = 6;
+  
+  // Section header
+  createSectionHeader(sheet, startRow, startCol, 4, "💰 FINANCIAL OVERVIEW", THEME.ACCENT_PRIMARY);
+  
+  // Card definitions
+  const cards = [
+    {
+      title: "Annual Premium",
+      formula: "=D8",
+      format: "currency",
+      color: THEME.ACCENT_SUCCESS,
+      icon: "📈"
+    },
+    {
+      title: "Cash Profit (Pre-Tax)",
+      formula: "=S15",
+      format: "currency",
+      color: THEME.ACCENT_INFO,
+      icon: "💵"
+    },
+    {
+      title: "Total Take-Home",
+      formula: "=S39",
+      format: "currency",
+      color: THEME.ACCENT_PRIMARY,
+      icon: "🏦"
+    },
+    {
+      title: "Final Deposit",
+      formula: "=S42",
+      format: "currency",
+      color: THEME.ACCENT_WARNING,
+      icon: "✅"
+    }
+  ];
+  
+  // Create cards
+  cards.forEach((card, index) => {
+    const col = startCol + index;
+    createMetricCard(sheet, startRow + 2, col, card);
+  });
+}
+
+/* ============================================
+   FINANCIAL METRICS SECTION
+   ============================================ */
+function createFinancialMetrics(sheet) {
+  const startRow = 12;
+  const startCol = 6;
+  
+  // Revenue Metrics
+  createSectionHeader(sheet, startRow, startCol, 2, "📊 REVENUE METRICS", THEME.BG_GRAY_900);
+  
+  const revenueMetrics = [
+    { label: "Gross Advance", formula: "=S10", format: "currency" },
+    { label: "Effective Premium", formula: "=S8", format: "currency" },
+    { label: "Commission Income", formula: "=D8*D9", format: "currency" },
+    { label: "Retained Premium", formula: "=S9", format: "currency" },
+  ];
+  
+  let currentRow = startRow + 2;
+  revenueMetrics.forEach((metric, index) => {
+    createMetricRow(sheet, currentRow + index, startCol, metric.label, metric.formula, metric.format);
+  });
+  
+  // Expense Metrics
+  const expenseCol = startCol + 2;
+  createSectionHeader(sheet, startRow, expenseCol, 2, "💸 EXPENSE ANALYSIS", THEME.BG_GRAY_900);
+  
+  const expenseMetrics = [
+    { label: "Operating Expenses", formula: "=S12", format: "currency" },
+    { label: "Marketing Costs", formula: "=D13", format: "currency" },
+    { label: "Total Deductions", formula: "=S26", format: "currency" },
+    { label: "OpEx % of Revenue", formula: "=S46", format: "percentage" },
+  ];
+  
+  currentRow = startRow + 2;
+  expenseMetrics.forEach((metric, index) => {
+    createMetricRow(sheet, currentRow + index, expenseCol, metric.label, metric.formula, metric.format);
+  });
+}
+
+/* ============================================
+   TAX ANALYSIS SECTION
+   ============================================ */
+function createTaxAnalysis(sheet) {
+  const startRow = 19;
+  const startCol = 6;
+  
+  createSectionHeader(sheet, startRow, startCol, 4, "🏛️ TAX ANALYSIS", THEME.ACCENT_DANGER);
+  
+  // Tax breakdown grid
+  const taxItems = [
+    ["Self-Employment Tax", "=S28", "Federal Income Tax", "=S31"],
+    ["State Income Tax", "=D36*0.05", "Local Taxes", "=D37"],
+    ["Total Tax Liability", "=S43", "Effective Tax Rate", "=S43/MAX(S33,1)"],
+    ["QBI Deduction", "=S64", "Tax Savings", "=S64*0.22"],
+  ];
+  
+  const gridStartRow = startRow + 2;
+  taxItems.forEach((row, rowIndex) => {
+    const currentGridRow = gridStartRow + rowIndex;
+    
+    // Left metric
+    sheet.getRange(currentGridRow, startCol).setValue(row[0]);
+    sheet.getRange(currentGridRow, startCol).setFontSize(10);
+    sheet.getRange(currentGridRow, startCol + 1).setFormula(row[1]);
+    formatCell(sheet.getRange(currentGridRow, startCol + 1), 
+              row[0].includes("Rate") ? "percentage" : "currency");
+    
+    // Right metric
+    sheet.getRange(currentGridRow, startCol + 2).setValue(row[2]);
+    sheet.getRange(currentGridRow, startCol + 2).setFontSize(10);
+    sheet.getRange(currentGridRow, startCol + 3).setFormula(row[3]);
+    formatCell(sheet.getRange(currentGridRow, startCol + 3), 
+              row[2].includes("Rate") ? "percentage" : "currency");
+    
+    // Styling
+    if (rowIndex % 2 === 0) {
+      sheet.getRange(currentGridRow, startCol, 1, 4).setBackground(THEME.BG_WHITE);
+    } else {
+      sheet.getRange(currentGridRow, startCol, 1, 4).setBackground(THEME.BG_GRAY_100);
+    }
+  });
+  
+  // Add border
+  sheet.getRange(gridStartRow, startCol, taxItems.length, 4).setBorder(
+    true, true, true, true, true, true,
+    THEME.BORDER_MEDIUM, SpreadsheetApp.BorderStyle.SOLID
+  );
+}
+
+/* ============================================
+   RETIREMENT SECTION
+   ============================================ */
+function createRetirementSection(sheet) {
+  const startRow = 28;
+  const startCol = 6;
+  
+  createSectionHeader(sheet, startRow, startCol, 4, "🏖️ RETIREMENT & BENEFITS", THEME.ACCENT_SUCCESS);
+  
+  const retirementData = [
+    ["401(k) Employee Deferral", "=S34", "401(k) Profit Share", "=S18"],
+    ["Total 401(k) Contribution", "=S49", "Contribution Room", "=D18-S49"],
+    ["IRA Contribution", "=D19", "HSA Contribution", "=D32"],
+    ["SE Health Premiums", "=S21", "Total Benefits", "=S49+S21+D32"],
+  ];
+  
+  const gridStartRow = startRow + 2;
+  retirementData.forEach((row, rowIndex) => {
+    const currentGridRow = gridStartRow + rowIndex;
+    
+    // Apply data and formatting
+    sheet.getRange(currentGridRow, startCol).setValue(row[0]);
+    sheet.getRange(currentGridRow, startCol + 1).setFormula(row[1]);
+    sheet.getRange(currentGridRow, startCol + 2).setValue(row[2]);
+    sheet.getRange(currentGridRow, startCol + 3).setFormula(row[3]);
+    
+    // Format values
+    sheet.getRange(currentGridRow, startCol + 1).setNumberFormat("$#,##0");
+    sheet.getRange(currentGridRow, startCol + 3).setNumberFormat("$#,##0");
+    
+    // Styling
+    const bgColor = rowIndex % 2 === 0 ? THEME.BG_WHITE : THEME.BG_GRAY_100;
+    sheet.getRange(currentGridRow, startCol, 1, 4).setBackground(bgColor);
+  });
+  
+  // Add borders
+  sheet.getRange(gridStartRow, startCol, retirementData.length, 4).setBorder(
+    true, true, true, true, true, true,
+    THEME.BORDER_MEDIUM, SpreadsheetApp.BorderStyle.SOLID
+  );
+}
+
+/* ============================================
+   VISUALIZATION AREA (KPI Summary)
+   ============================================ */
+function createVisualizationArea(sheet) {
+  const startRow = 35;
+  const startCol = 6;
+  
+  createSectionHeader(sheet, startRow, startCol, 4, "📈 KEY PERFORMANCE INDICATORS", THEME.BG_DARK);
+  
+  // KPI Grid
+  const kpis = [
+    { 
+      label: "Take-Home % of AP", 
+      formula: "=S45", 
+      format: "percentage",
+      benchmark: 0.30,
+      good: "above"
+    },
+    { 
+      label: "Net Margin", 
+      formula: "=S47", 
+      format: "percentage",
+      benchmark: 0.60,
+      good: "above"
+    },
+    { 
+      label: "Expense Ratio", 
+      formula: "=S46", 
+      format: "percentage",
+      benchmark: 0.35,
+      good: "below"
+    },
+    { 
+      label: "Final Deposit/AP", 
+      formula: "=S42/MAX(D8,1)", 
+      format: "percentage",
+      benchmark: 0.15,
+      good: "above"
+    },
+  ];
+  
+  // Create KPI cards in a 2x2 grid
+  kpis.forEach((kpi, index) => {
+    const row = startRow + 2 + Math.floor(index / 2) * 3;
+    const col = startCol + (index % 2) * 2;
+    
+    // KPI Label
+    sheet.getRange(row, col, 1, 2).merge();
+    sheet.getRange(row, col).setValue(kpi.label);
+    sheet.getRange(row, col).setFontSize(10);
+    sheet.getRange(row, col).setFontColor(THEME.TEXT_SECONDARY);
+    sheet.getRange(row, col).setBackground(THEME.BG_GRAY_200);
+    sheet.getRange(row, col).setHorizontalAlignment("center");
+    
+    // KPI Value
+    const valueRange = sheet.getRange(row + 1, col, 1, 2);
+    valueRange.merge();
+    valueRange.setFormula(kpi.formula);
+    valueRange.setNumberFormat(kpi.format === "percentage" ? "0.0%" : "$#,##0");
+    valueRange.setFontSize(20);
+    valueRange.setFontWeight("bold");
+    valueRange.setHorizontalAlignment("center");
+    valueRange.setBackground(THEME.BG_WHITE);
+    
+    // Add conditional formatting based on benchmark
+    const rule = SpreadsheetApp.newConditionalFormatRule()
+      .whenFormulaSatisfied(
+        kpi.good === "above" 
+          ? `=${valueRange.getA1Notation()}>${kpi.benchmark}`
+          : `=${valueRange.getA1Notation()}<${kpi.benchmark}`
+      )
+      .setFontColor(THEME.ACCENT_SUCCESS)
+      .setRanges([valueRange])
+      .build();
+    
+    const rules = sheet.getConditionalFormatRules();
+    rules.push(rule);
+    sheet.setConditionalFormatRules(rules);
+    
+    // Add border
+    sheet.getRange(row, col, 2, 2).setBorder(
+      true, true, true, true, false, false,
+      THEME.BORDER_DARK, SpreadsheetApp.BorderStyle.SOLID
+    );
+  });
+}
+
+/* ============================================
+   IRS CONFIGURATION
+   ============================================ */
+function createIRSConfiguration(sheet) {
+  const startRow = 6;
+  const startCol = 11;
+  
+  createSectionHeader(sheet, startRow, startCol, 2, "⚙️ IRS CONFIG 2025", THEME.BG_SECTION);
+  
+  const irsData = [
+    ["SS Wage Base", 176100],
+    ["SS Rate", 0.124],
+    ["Medicare Rate", 0.029],
+    ["Medicare Addl", 0.009],
+    ["SE Factor", 0.9235],
+    ["QBI Rate", 0.20],
+  ];
+  
+  const dataStartRow = startRow + 2;
+  irsData.forEach((item, index) => {
+    const row = dataStartRow + index;
+    sheet.getRange(row, startCol).setValue(item[0]);
+    sheet.getRange(row, startCol).setFontSize(10);
+    
+    const valueCell = sheet.getRange(row, startCol + 1);
+    valueCell.setValue(item[1]);
+    
+    // Format based on type
+    if (item[0].includes("Rate") || item[0].includes("Factor") || item[0].includes("QBI")) {
+      valueCell.setNumberFormat("0.0%");
+    } else {
+      valueCell.setNumberFormat("$#,##0");
+    }
+    
+    // Alternate row colors
+    const bgColor = index % 2 === 0 ? THEME.BG_WHITE : THEME.BG_GRAY_100;
+    sheet.getRange(row, startCol, 1, 2).setBackground(bgColor);
+  });
+  
+  // Add border
+  sheet.getRange(dataStartRow, startCol, irsData.length, 2).setBorder(
+    true, true, true, true, true, true,
+    THEME.BORDER_MEDIUM, SpreadsheetApp.BorderStyle.SOLID
+  );
+}
+
+/* ============================================
+   CALCULATION ENGINE
+   ============================================ */
+function createCalculationEngine(sheet) {
+  // Hidden column S (column 19) for calculations
+  const calcCol = 19;
+  
+  const formulas = {
+    // Revenue calculations
+    8:  "=D8*D10",                        // Effective Premium
+    9:  "=S8",                            // Retained Premium
+    10: "=D8*D9*D10*D11",                 // Gross Advance
+    
+    // Operating expenses
+    12: "=D12*12+D13+D14",                // Total OpEx annual
+    14: "=S12",                           // OpEx total
+    15: "=S10-S14",                       // Cash profit pre-tax
+    
+    // Tax deductions
+    17: "=D23*D24",                       // Mileage deduction
+    19: "=IFERROR(D27/D28,0)",            // Home office percentage
+    20: "=IF(D29=0,MIN(D27,300)*5,S19*D29)", // Home office deduction
+    23: "=MAX(0,MIN(D25,S15-S17-S20))",   // Section 179 limited
+    24: "=D26",                           // Depreciation
+    26: "=S17+S20+S23+S24+D25*0.5",       // Total tax deductions
+    27: "=S15-S26",                       // Schedule C net income
+    
+    // SE tax calculation
+    28: "=MIN(S27*L9,L8)*L9 + S27*L10 + MAX(0,S27*L9-L8)*L11",
+    
+    // 401(k) calculations
+    34: "=MIN(D20,MAX(0,S27-S28/2))",     // Employee deferral allowed
+    18: "=MIN(D21*MAX(0,S27-S28/2),MAX(0,D22-S34))", // Profit share
+    49: "=S34+S18",                       // Total 401k
+    
+    // Health premium deduction
+    21: "=MIN(D31,MAX(0,S27-S28/2-S49))", // SE health premiums
+    
+    // Taxable income
+    30: "=MAX(0,S27-S28/2-S49-S21-D32-D22)", // Pre-QBI taxable income
+    
+    // QBI calculation
+    60: "=MAX(0,S27-S28/2-S49-S21)",      // QBI base
+    61: "=0.20*S60",                      // Tentative QBI
+    62: "=0.20*S30",                      // Taxable income limitation
+    64: "=MIN(S61,S62)",                  // Final QBI deduction
+    32: "=MAX(0,S30-S64)",                // Final taxable income
+    
+    // Federal income tax (simplified for single filer)
+    31: "=IF(S32<=11925,S32*0.10," +
+        "IF(S32<=48475,1192.5+(S32-11925)*0.12," +
+        "IF(S32<=103350,5576.5+(S32-48475)*0.22," +
+        "IF(S32<=197300,17648+(S32-103350)*0.24," +
+        "IF(S32<=243725,40195.5+(S32-197300)*0.32," +
+        "IF(S32<=609350,55061.5+(S32-243725)*0.35," +
+        "182988+(S32-609350)*0.37))))))",
+    
+    // Total calculations
+    33: "=MAX(0,S15)",                    // Cash profit (protected)
+    43: "=S28+S31",                       // Total taxes
+    39: "=S33-S43",                       // Take-home after taxes
+    40: "=MAX(0,D15*S10)",                // Chargeback reserve
+    41: "=MAX(0,D16*MAX(0,S39))",         // Emergency reserve
+    42: "=MAX(0,S39-S40-S41)",            // Final deposit
+    
+    // KPI calculations
+    45: "=IFERROR(S39/D8,0)",             // Take-home % of AP
+    46: "=IFERROR(S12/S10,0)",            // OpEx % of revenue
+    47: "=IFERROR((S10-S14)/S10,0)",      // Net margin
+    48: "=D35+D36+D37",                   // Total estimated taxes paid
+  };
+  
+  // Apply all formulas to calculation column
+  Object.entries(formulas).forEach(([row, formula]) => {
+    const r = parseInt(row, 10);
+    const cell = sheet.getRange(r, calcCol);
+    cell.setFormula(formula);
+    
+    // Format based on row type
+    if ([45, 46, 47].includes(r)) {
+      cell.setNumberFormat("0.0%");
+    } else {
+      cell.setNumberFormat("$#,##0.00");
+    }
+  });
+  
+  // Additional calculation column T (column 20) for overflow
+  const calcCol2 = 20;
+  const additionalFormulas = {
+    // Reserve calculations
+    50: "=S40+S41",                       // Total reserves
+    51: "=S42/MAX(D8,1)",                 // Final deposit as % of AP
+    52: "=S43/MAX(S33,1)",                // Effective tax rate
+    
+    // Cash flow projections
+    53: "=S42*12",                        // Annualized take-home
+    54: "=S53/12",                        // Monthly take-home
+    55: "=S54/4.33",                      // Weekly take-home
+    
+    // Break-even analysis
+    56: "=S14/MAX(S10,1)",                // Break-even point
+    57: "=S33/MAX(S10-S14,1)",            // Profit margin
+    
+    // Performance metrics
+    58: "=S10/MAX(D8,1)",                 // Revenue realization rate
+    59: "=S49/MAX(S27,1)",                // 401k utilization rate
+  };
+  
+  Object.entries(additionalFormulas).forEach(([row, formula]) => {
+    const r = parseInt(row, 10);
+    const cell = sheet.getRange(r, calcCol2);
+    cell.setFormula(formula);
+    
+    // Format based on row type
+    if ([51, 52, 56, 57, 58, 59].includes(r)) {
+      cell.setNumberFormat("0.0%");
+    } else {
+      cell.setNumberFormat("$#,##0");
+    }
+  });
+}
+
+/* ============================================
+   HELPER FUNCTIONS
+   ============================================ */
+
+function createSectionHeader(sheet, row, col, width, title, bgColor) {
+  const range = sheet.getRange(row, col, 1, width);
+  range.merge();
+  range.setValue(title);
+  range.setBackground(bgColor);
+  range.setFontColor(THEME.TEXT_WHITE);
+  range.setFontSize(11);
+  range.setFontWeight("bold");
+  range.setHorizontalAlignment("center");
+  range.setVerticalAlignment("middle");
+  sheet.setRowHeight(row, 32);
+  range.setBorder(
+    true, true, true, true, false, false,
+    THEME.BORDER_DARK, SpreadsheetApp.BorderStyle.SOLID
+  );
+}
+
+function formatHeaderRow(sheet, row, col, width) {
+  const range = sheet.getRange(row, col, 1, width);
+  range.setBackground(THEME.BG_GRAY_200);
+  range.setFontWeight("bold");
+  range.setFontSize(10);
+  range.setFontColor(THEME.TEXT_PRIMARY);
+  range.setHorizontalAlignment("center");
+  range.setBorder(
+    true, true, true, true, true, true,
+    THEME.BORDER_MEDIUM, SpreadsheetApp.BorderStyle.SOLID
+  );
+}
+
+function createMetricCard(sheet, row, col, config) {
+  // Card title
+  const titleRange = sheet.getRange(row, col);
+  titleRange.setValue(config.icon + " " + config.title);
+  titleRange.setBackground(config.color);
+  titleRange.setFontColor(THEME.TEXT_WHITE);
+  titleRange.setFontSize(9);
+  titleRange.setFontWeight("bold");
+  titleRange.setHorizontalAlignment("center");
+  titleRange.setVerticalAlignment("middle");
+  sheet.setRowHeight(row, 25);
+  
+  // Card value
+  const valueRange = sheet.getRange(row + 1, col);
+  valueRange.setFormula(config.formula);
+  valueRange.setBackground(THEME.BG_WHITE);
+  valueRange.setFontSize(16);
+  valueRange.setFontWeight("bold");
+  valueRange.setHorizontalAlignment("center");
+  valueRange.setVerticalAlignment("middle");
+  sheet.setRowHeight(row + 1, 40);
+  
+  // Format based on type
+  if (config.format === "currency") {
+    valueRange.setNumberFormat("$#,##0");
+  } else if (config.format === "percentage") {
+    valueRange.setNumberFormat("0.0%");
+  }
+  
+  // Add border
+  sheet.getRange(row, col, 2, 1).setBorder(
+    true, true, true, true, false, false,
+    THEME.BORDER_DARK, SpreadsheetApp.BorderStyle.SOLID
+  );
+}
+
+function createMetricRow(sheet, row, col, label, formula, format) {
+  // Label
+  sheet.getRange(row, col).setValue(label);
+  sheet.getRange(row, col).setFontSize(10);
+  sheet.getRange(row, col).setFontColor(THEME.TEXT_SECONDARY);
+  
+  // Value
+  const valueCell = sheet.getRange(row, col + 1);
+  valueCell.setFormula(formula);
+  valueCell.setFontWeight("bold");
+  valueCell.setHorizontalAlignment("right");
+  
+  // Format based on type
+  if (format === "currency") {
+    valueCell.setNumberFormat("$#,##0");
+  } else if (format === "percentage") {
+    valueCell.setNumberFormat("0.0%");
+  }
+  
+  // Add light border
+  sheet.getRange(row, col, 1, 2).setBorder(
+    false, false, true, false, false, false,
+    THEME.BORDER_LIGHT, SpreadsheetApp.BorderStyle.DOTTED
+  );
+}
+
+function formatInputCell(cell, format) {
+  cell.setFontWeight("bold");
+  cell.setFontColor(THEME.ACCENT_PRIMARY);
+  cell.setHorizontalAlignment("right");
+  
+  switch (format) {
+    case "currency":
+      cell.setNumberFormat("$#,##0");
+      break;
+    case "percentage":
+      cell.setNumberFormat("0.0%");
+      break;
+    case "decimal":
+      cell.setNumberFormat("0.00");
+      break;
+    case "number":
+      cell.setNumberFormat("#,##0");
+      break;
+  }
+}
+
+function formatCell(cell, format) {
+  switch (format) {
+    case "currency":
+      cell.setNumberFormat("$#,##0");
+      break;
+    case "percentage":
+      cell.setNumberFormat("0.0%");
+      break;
+    case "decimal":
+      cell.setNumberFormat("0.00");
+      break;
+    case "number":
+      cell.setNumberFormat("#,##0");
+      break;
+  }
+}
+
+/* ============================================
+   CONDITIONAL FORMATTING
+   ============================================ */
+function applyConditionalFormatting(sheet) {
+  const rules = [];
+  
+  // Highlight negative values in red
+  const negativeRule = SpreadsheetApp.newConditionalFormatRule()
+    .whenNumberLessThan(0)
+    .setFontColor(THEME.ACCENT_DANGER)
+    .setRanges([sheet.getRange("D8:D37")])
+    .build();
+  rules.push(negativeRule);
+  
+  // Highlight high expense ratio
+  const expenseRule = SpreadsheetApp.newConditionalFormatRule()
+    .whenNumberGreaterThan(0.40)
+    .setBackground("#FEF2F2")
+    .setFontColor(THEME.ACCENT_DANGER)
+    .setRanges([sheet.getRange("S46")])
+    .build();
+  rules.push(expenseRule);
+  
+  // Highlight good take-home percentage
+  const takeHomeRule = SpreadsheetApp.newConditionalFormatRule()
+    .whenNumberGreaterThan(0.30)
+    .setBackground("#F0FDF4")
+    .setFontColor(THEME.ACCENT_SUCCESS)
+    .setRanges([sheet.getRange("S45")])
+    .build();
+  rules.push(takeHomeRule);
+  
+  sheet.setConditionalFormatRules(rules);
+}
+
+/* ============================================
+   DATA VALIDATION
+   ============================================ */
+function addDataValidation(sheet) {
+  // Percentage inputs (0-100%)
+  const percentageValidation = SpreadsheetApp.newDataValidation()
+    .requireNumberBetween(0, 1)
+    .setAllowInvalid(false)
+    .setHelpText("Enter a value between 0% and 100%")
+    .build();
+  
+  // Currency inputs (non-negative)
+  const currencyValidation = SpreadsheetApp.newDataValidation()
+    .requireNumberGreaterThanOrEqualTo(0)
+    .setAllowInvalid(false)
+    .setHelpText("Enter a non-negative dollar amount")
+    .build();
+  
+  // Apply validations to input cells
+  const percentageCells = ["D9", "D10", "D11", "D15", "D16", "D17", "D21"];
+  percentageCells.forEach(cell => {
+    sheet.getRange(cell).setDataValidation(percentageValidation);
+  });
+  
+  const currencyCells = ["D8", "D12", "D13", "D14", "D18", "D20", "D22", "D25", "D26", "D31", "D32"];
+  currencyCells.forEach(cell => {
+    sheet.getRange(cell).setDataValidation(currencyValidation);
+  });
+}
+
+/* ============================================
+   FORMULA PROTECTION
+   ============================================ */
+function protectFormulas(sheet) {
+  // Protect all formula ranges
+  const protection = sheet.protect();
+  protection.setDescription("Dashboard Formulas Protection");
+  protection.setWarningOnly(true);
+  
+  // Allow editing only in input cells (column D, rows 8-37)
+  const unprotected = [
+    sheet.getRange("D8:D37"),
+    sheet.getRange("L8:L11")  // IRS config values
+  ];
+  protection.setUnprotectedRanges(unprotected);
+}
+
+/* ============================================
+   AUDIT FUNCTION
+   ============================================ */
+function auditFormulas() {
+  const sheet = SpreadsheetApp.getActive().getSheetByName("Dashboard");
+  if (!sheet) {
+    SpreadsheetApp.getUi().alert("Dashboard sheet not found!");
+    return;
+  }
+  
+  const values = sheet.getRange(1, 1, 100, 20).getDisplayValues();
+  const errors = ["#DIV/0!", "#VALUE!", "#N/A", "#REF!", "#NUM!", "#NAME?", "#ERROR!"];
+  let errorCount = 0;
+  let errorLocations = [];
+  
+  for (let row = 0; row < values.length; row++) {
+    for (let col = 0; col < values[row].length; col++) {
+      if (errors.includes(values[row][col])) {
+        errorCount++;
+        errorLocations.push(`Cell ${String.fromCharCode(65 + col)}${row + 1}`);
+        // Highlight error cells
+        sheet.getRange(row + 1, col + 1).setBackground(THEME.ACCENT_DANGER);
+        sheet.getRange(row + 1, col + 1).setFontColor(THEME.TEXT_WHITE);
+      }
+    }
+  }
+  
+  const message = errorCount > 0 
+    ? `Found ${errorCount} errors in cells:\n${errorLocations.join(", ")}`
+    : "✅ No formula errors found! Dashboard is working correctly.";
+  
+  SpreadsheetApp.getUi().alert("Formula Audit Results", message, SpreadsheetApp.getUi().ButtonSet.OK);
+}
+
+/* ============================================
+   ANALYTICS REPORT GENERATION
+   ============================================ */
+function generateAnalyticsReport() {
+  const sheet = SpreadsheetApp.getActive().getSheetByName("Dashboard");
+  if (!sheet) {
+    SpreadsheetApp.getUi().alert("Dashboard sheet not found!");
+    return;
+  }
+  
+  // Create a new sheet for the report
+  const ss = SpreadsheetApp.getActive();
+  let reportSheet = ss.getSheetByName("Analytics Report");
+  if (reportSheet) {
+    ss.deleteSheet(reportSheet);
+  }
+  reportSheet = ss.insertSheet("Analytics Report");
+  
+  // Header
+  reportSheet.getRange(1, 1, 1, 6).merge();
+  reportSheet.getRange(1, 1).setValue("FINANCIAL ANALYTICS REPORT");
+  reportSheet.getRange(1, 1).setFontSize(18);
+  reportSheet.getRange(1, 1).setFontWeight("bold");
+  reportSheet.getRange(1, 1).setHorizontalAlignment("center");
+  reportSheet.getRange(1, 1).setBackground(THEME.BG_DARK);
+  reportSheet.getRange(1, 1).setFontColor(THEME.TEXT_WHITE);
+  reportSheet.setRowHeight(1, 40);
+  
+  // Date
+  reportSheet.getRange(2, 1, 1, 6).merge();
+  reportSheet.getRange(2, 1).setValue(`Generated: ${new Date().toLocaleString()}`);
+  reportSheet.getRange(2, 1).setHorizontalAlignment("center");
+  reportSheet.getRange(2, 1).setBackground(THEME.BG_GRAY_200);
+  
+  // Get values from dashboard
+  const dashboardData = {
+    // Inputs
+    annualPremium: sheet.getRange("D8").getValue(),
+    commissionRate: sheet.getRange("D9").getValue(),
+    monthlyExpenses: sheet.getRange("D12").getValue(),
+    
+    // Calculated values
+    grossAdvance: sheet.getRange("S10").getValue(),
+    cashProfit: sheet.getRange("S33").getValue(),
+    totalTaxes: sheet.getRange("S43").getValue(),
+    takeHome: sheet.getRange("S39").getValue(),
+    finalDeposit: sheet.getRange("S42").getValue(),
+    
+    // KPIs
+    takeHomePercent: sheet.getRange("S45").getValue(),
+    netMargin: sheet.getRange("S47").getValue(),
+    expenseRatio: sheet.getRange("S46").getValue(),
+  };
+  
+  // Executive Summary
+  const summaryStartRow = 4;
+  reportSheet.getRange(summaryStartRow, 1, 1, 6).merge();
+  reportSheet.getRange(summaryStartRow, 1).setValue("EXECUTIVE SUMMARY");
+  reportSheet.getRange(summaryStartRow, 1).setFontWeight("bold");
+  reportSheet.getRange(summaryStartRow, 1).setBackground(THEME.ACCENT_PRIMARY);
+  reportSheet.getRange(summaryStartRow, 1).setFontColor(THEME.TEXT_WHITE);
+  
+  const summaryData = [
+    ["Metric", "Value", "Status", "Benchmark", "Variance", "Rating"],
+    ["Annual Premium", dashboardData.annualPremium, "Active", 400000, 
+     (dashboardData.annualPremium - 400000) / 400000, getRating(dashboardData.annualPremium, 400000, "above")],
+    ["Take-Home Rate", dashboardData.takeHomePercent, "Measured", 0.30, 
+     dashboardData.takeHomePercent - 0.30, getRating(dashboardData.takeHomePercent, 0.30, "above")],
+    ["Net Margin", dashboardData.netMargin, "Measured", 0.60, 
+     dashboardData.netMargin - 0.60, getRating(dashboardData.netMargin, 0.60, "above")],
+    ["Expense Ratio", dashboardData.expenseRatio, "Measured", 0.35, 
+     dashboardData.expenseRatio - 0.35, getRating(dashboardData.expenseRatio, 0.35, "below")],
+    ["Final Deposit", dashboardData.finalDeposit, "Calculated", 50000, 
+     (dashboardData.finalDeposit - 50000) / 50000, getRating(dashboardData.finalDeposit, 50000, "above")],
+  ];
+  
+  const summaryRange = reportSheet.getRange(summaryStartRow + 1, 1, summaryData.length, 6);
+  summaryRange.setValues(summaryData);
+  
+  // Format summary table
+  reportSheet.getRange(summaryStartRow + 1, 1, 1, 6).setFontWeight("bold");
+  reportSheet.getRange(summaryStartRow + 1, 1, 1, 6).setBackground(THEME.BG_GRAY_200);
+  
+  // Format numbers
+  reportSheet.getRange(summaryStartRow + 2, 2, 5, 1).setNumberFormat("$#,##0");
+  reportSheet.getRange(summaryStartRow + 2, 3, 5, 1).setHorizontalAlignment("center");
+  reportSheet.getRange(summaryStartRow + 2, 4, 5, 1).setNumberFormat("$#,##0");
+  reportSheet.getRange(summaryStartRow + 2, 5, 5, 1).setNumberFormat("0.0%");
+  reportSheet.getRange(summaryStartRow + 2, 6, 5, 1).setHorizontalAlignment("center");
+  
+  // Apply conditional formatting to ratings
+  for (let i = 2; i <= 6; i++) {
+    const ratingCell = reportSheet.getRange(summaryStartRow + i, 6);
+    const rating = ratingCell.getValue();
+    if (rating === "Excellent") {
+      ratingCell.setBackground(THEME.ACCENT_SUCCESS);
+      ratingCell.setFontColor(THEME.TEXT_WHITE);
+    } else if (rating === "Good") {
+      ratingCell.setBackground("#86EFAC");
+    } else if (rating === "Fair") {
+      ratingCell.setBackground(THEME.ACCENT_WARNING);
+    } else if (rating === "Poor") {
+      ratingCell.setBackground(THEME.ACCENT_DANGER);
+      ratingCell.setFontColor(THEME.TEXT_WHITE);
+    }
+  }
+  
+  // Add borders
+  summaryRange.setBorder(true, true, true, true, true, true, THEME.BORDER_MEDIUM, SpreadsheetApp.BorderStyle.SOLID);
+  
+  // Adjust column widths
+  reportSheet.setColumnWidth(1, 150);
+  reportSheet.setColumnWidth(2, 120);
+  reportSheet.setColumnWidth(3, 100);
+  reportSheet.setColumnWidth(4, 120);
+  reportSheet.setColumnWidth(5, 100);
+  reportSheet.setColumnWidth(6, 100);
+  
+  SpreadsheetApp.getUi().alert(
+    "Report Generated", 
+    "Analytics report has been created in the 'Analytics Report' sheet.", 
+    SpreadsheetApp.getUi().ButtonSet.OK
+  );
+}
+
+function getRating(value, benchmark, direction) {
+  const ratio = value / benchmark;
+  
+  if (direction === "above") {
+    if (ratio >= 1.1) return "Excellent";
+    if (ratio >= 1.0) return "Good";
+    if (ratio >= 0.9) return "Fair";
+    return "Poor";
+  } else {
+    if (ratio <= 0.9) return "Excellent";
+    if (ratio <= 1.0) return "Good";
+    if (ratio <= 1.1) return "Fair";
+    return "Poor";
+  }
+}
+
+/* ============================================
+   EXPORT TO PDF FUNCTION
+   ============================================ */
+function exportToPDF() {
+  const ss = SpreadsheetApp.getActive();
+  const sheet = ss.getSheetByName("Dashboard");
+  
+  if (!sheet) {
+    SpreadsheetApp.getUi().alert("Dashboard sheet not found!");
+    return;
+  }
+  
+  // Hide gridlines for cleaner PDF
+  sheet.setHiddenGridlines(true);
+  
+  // Create PDF
+  const url = ss.getUrl();
+  const exportUrl = url.replace(/\/edit.*$/, '') 
+    + '/export?exportFormat=pdf&format=pdf'
+    + '&size=LETTER'
+    + '&portrait=false'
+    + '&fitw=true'
+    + '&sheetnames=false'
+    + '&printtitle=false'
+    + '&pagenumbers=false'
+    + '&gridlines=false'
+    + '&fzr=false'
+    + '&gid=' + sheet.getSheetId();
+  
+  const htmlOutput = HtmlService
+    .createHtmlOutput(`<p>Your PDF is ready!</p><p><a href="${exportUrl}" target="_blank">Click here to download</a></p>`)
+    .setWidth(400)
+    .setHeight(100);
+  
+  SpreadsheetApp.getUi().showModalDialog(htmlOutput, 'Export to PDF');
+  
+  // Restore gridlines
+  sheet.setHiddenGridlines(false);
+}
+
+/* ============================================
+   RESET DASHBOARD FUNCTION
+   ============================================ */
+function resetDashboard() {
+  const ui = SpreadsheetApp.getUi();
+  const response = ui.alert(
+    'Reset Dashboard',
+    'This will reset all input values to defaults. Are you sure?',
+    ui.ButtonSet.YES_NO
+  );
+  
+  if (response == ui.Button.YES) {
+    const sheet = SpreadsheetApp.getActive().getSheetByName("Dashboard");
+    if (!sheet) {
+      ui.alert("Dashboard sheet not found!");
+      return;
+    }
+    
+    // Reset default values
+    const defaults = {
+      "D8": 400000,   // Annual Premium
+      "D9": 0.98,     // Commission Rate
+      "D10": 0.75,    // Advance Factor
+      "D11": 0.80,    // Placement Rate
+      "D12": 7000,    // Monthly Expenses
+      "D13": 12000,   // Marketing Budget
+      "D14": 3600,    // Technology
+      "D15": 0.25,    // Chargebacks
+      "D16": 0.10,    // Emergency Reserve
+      "D17": 0.05,    // Bad Debt
+      "D18": 23500,   // 401k Employee
+      "D19": 7000,    // IRA
+      "D20": 23500,   // 401k Deferral
+      "D21": 0.20,    // Profit Share Rate
+      "D22": 69000,   // Annual Limit
+      "D23": 50000,   // Business Miles
+      "D24": 0.67,    // Mileage Rate
+      "D25": 5000,    // Business Meals
+      "D26": 0,       // Section 179
+      "D27": 200,     // Home Office Sq Ft
+      "D28": 2000,    // Total Home Sq Ft
+      "D29": 24000,   // Home Expenses
+      "D31": 8400,    // Health Premiums
+      "D32": 4150,    // HSA
+      "D33": 2400,    // Life Insurance
+      "D35": 0,       // Fed Taxes Paid
+      "D36": 0,       // State Taxes
+      "D37": 0,       // Local Taxes
+    };
+    
+    Object.entries(defaults).forEach(([cell, value]) => {
+      sheet.getRange(cell).setValue(value);
+    });
+    
+    ui.alert("Dashboard has been reset to default values!");
+  }
+}
+
+/* ============================================
+   WEB DASHBOARD FUNCTION
+   ============================================ */
+function openWebDashboard() {
+  const sheet = SpreadsheetApp.getActive().getSheetByName('Dashboard');
+  if (!sheet) {
+    SpreadsheetApp.getUi().alert('Dashboard sheet not found! Please build the dashboard first.');
+    return;
+  }
+
+  // Helper function to get value
+  const getValue = (cell) => {
+    const value = sheet.getRange(cell).getValue();
+    return value || 0;
+  };
+  
+  // Helper function to format currency
+  const formatCurrency = (value) => {
+    return '$' + Math.round(value).toLocaleString();
+  };
+  
+  // Helper function to format percentage
+  const formatPercent = (value) => {
+    return (value * 100).toFixed(1) + '%';
+  };
+
+  // Collect all dashboard data
+  const data = {
+    // Overview
+    ap: formatCurrency(getValue('D8')),
+    cashProfit: formatCurrency(getValue('S15')),
+    takeHome: formatCurrency(getValue('S39')),
+    finalDeposit: formatCurrency(getValue('S42')),
+    
+    // Revenue & Expenses
+    grossAdvance: formatCurrency(getValue('S10')),
+    effPremium: formatCurrency(getValue('S8')),
+    retainedPremium: formatCurrency(getValue('S9')),
+    opExYr: formatCurrency(getValue('S12')),
+    
+    // Tax Analysis
+    seTax: formatCurrency(getValue('S28')),
+    fedTax: formatCurrency(getValue('S31')),
+    totalTaxes: formatCurrency(getValue('S43')),
+    effTaxRate: formatPercent(getValue('S43') / Math.max(getValue('S33'), 1)),
+    
+    // Deductions
+    mileageDed: formatCurrency(getValue('S17')),
+    homeOffice: formatCurrency(getValue('S20')),
+    sec179: formatCurrency(getValue('S23')),
+    depr: formatCurrency(getValue('S24')),
+    
+    // Retirement
+    deferral: formatCurrency(getValue('S34')),
+    profitShare: formatCurrency(getValue('S18')),
+    total401: formatCurrency(getValue('S49')),
+    seHealth: formatCurrency(getValue('S21')),
+    
+    // Reserves
+    chargeback: formatCurrency(getValue('S40')),
+    emergency: formatCurrency(getValue('S41')),
+    reservesTotal: formatCurrency(getValue('S40') + getValue('S41')),
+    
+    // KPIs
+    thPct: formatPercent(getValue('S45')),
+    netMarginPct: formatPercent(getValue('S47')),
+    opexPct: formatPercent(getValue('S46')),
+    finalDepApPct: formatPercent(getValue('S42') / Math.max(getValue('D8'), 1)),
+    
+    // Configuration
+    commissionPct: formatPercent(getValue('D9')),
+    advancePct: formatPercent(getValue('D10')),
+    placementPct: formatPercent(getValue('D11')),
+    mopex: formatCurrency(getValue('D12')),
+    chargebacksPct: formatPercent(getValue('D15')),
+    emergencyPct: formatPercent(getValue('D16')),
+    planLimit: formatCurrency(getValue('D22')),
+    stdDeduction: formatCurrency(getValue('D22')),
+    miles: Math.round(getValue('D23')).toLocaleString(),
+    mileRate: '$' + getValue('D24').toFixed(2),
+    
+    // IRS Config
+    ssRate: formatPercent(getValue('L9')),
+    medicareRate: formatPercent(getValue('L10')),
+    ssWageBase: formatCurrency(getValue('L8')),
+    addlMed: formatPercent(getValue('L11')),
+    seFactor: getValue('L12').toFixed(4),
+    
+    // Timestamp
+    genStamp: new Date().toLocaleString()
+  };
+
+  // Create HTML template
+  const html = HtmlService.createTemplateFromFile('sole-prop-dashboard');
+  
+  // Pass data to template
+  Object.assign(html, data);
+  
+  // Create and show sidebar
+  const output = html.evaluate()
+    .setTitle('1099 Dashboard')
+    .setWidth(1200);
+  
+  SpreadsheetApp.getUi().showSidebar(output);
+}
+
+/* ============================================
+   END OF SCRIPT
+   ============================================ */
